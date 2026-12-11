@@ -87,7 +87,7 @@
             <img src="{{ asset('images/logo-ion-jaya-motor.png') }}" alt="Logo UD Ion Jaya Motor" class="mx-auto h-16 w-auto mb-2">
             <h1 class="text-xl font-bold uppercase tracking-wider text-gray-900">UD ION JAYA MOTOR</h1>
             <p class="text-xs text-gray-600 mt-1">
-                Toko Suku Cadang & Perlengkapan Sepeda Motor &bull; Jombang, Jawa Timur
+                Toko Suku Cadang & Perlengkapan Sepeda Motor &bull; Sumbermulyo, Jogoroto, Jombang, Jawa Timur
             </p>
             <div class="mt-4 pt-2 border-t border-gray-300 inline-block px-8">
                 <h2 class="text-sm font-extrabold uppercase tracking-wide text-gray-900">
