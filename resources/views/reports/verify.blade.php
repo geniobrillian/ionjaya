@@ -22,7 +22,7 @@
     <div class="card">
         <span class="badge">TERVERIFIKASI</span>
         <h1>Laporan Ini Asli</h1>
-        <p class="shop">UD Ion Jaya Motor &bull; Jombang, Jawa Timur</p>
+        <p class="shop">UD Ion Jaya Motor &bull; Sumbermulyo, Jogoroto, Jombang, Jawa Timur</p>
         <p style="font-size:14px;">Laporan bulanan berikut tercatat di sistem dan keasliannya terverifikasi.</p>
         <table>
             <tr>
