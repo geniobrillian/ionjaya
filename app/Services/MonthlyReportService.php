@@ -42,7 +42,7 @@ class MonthlyReportService
             ];
         })->values()->all();
 
-        return MonthlyReport::updateOrCreate(
+        $report = MonthlyReport::updateOrCreate(
             ['report_type' => 'transaksi', 'period' => $period],
             [
                 'data' => $snapshot,
@@ -51,6 +51,13 @@ class MonthlyReportService
                 'total_transactions' => $transactions->count(),
             ]
         );
+
+        // Generate ulang selalu mencap waktu, walau isinya kebetulan
+        // sama persis dengan sebelumnya (kalau tidak, updated_at tidak
+        // bergerak dan terlihat seperti generate-nya gagal).
+        $report->touch();
+
+        return $report;
     }
 
     /**
@@ -88,10 +95,14 @@ class MonthlyReportService
             'belum' => $items->filter(fn (Item $item) => $item->stock_status === 'belum')->count(),
         ];
 
-        return MonthlyReport::updateOrCreate(
+        $report = MonthlyReport::updateOrCreate(
             ['report_type' => 'stok', 'period' => $period],
             ['data' => ['summary' => $summary, 'rows' => $rows]]
         );
+
+        $report->touch();
+
+        return $report;
     }
 
     /**
@@ -128,10 +139,14 @@ class MonthlyReportService
             'belum' => $items->whereNull('fsn_category')->count(),
         ];
 
-        return MonthlyReport::updateOrCreate(
+        $report = MonthlyReport::updateOrCreate(
             ['report_type' => 'persediaan', 'period' => $period],
             ['data' => ['summary' => $summary, 'rows' => $rows]]
         );
+
+        $report->touch();
+
+        return $report;
     }
 
     /**
