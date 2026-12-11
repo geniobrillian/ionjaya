@@ -43,6 +43,9 @@ Route::middleware('auth')->group(function () {
 
         Route::prefix('laporan')->name('reports.')->group(function () {
             Route::get('/', [\App\Http\Controllers\ReportController::class, 'index'])->name('index');
+            Route::get('/arsip', [\App\Http\Controllers\ReportController::class, 'archive'])->name('archive');
+            Route::post('/arsip/generate', [\App\Http\Controllers\ReportController::class, 'generate'])->name('archive.generate');
+            Route::get('/arsip/{monthlyReport}', [\App\Http\Controllers\ReportController::class, 'show'])->name('archive.show');
         });
 
         Route::prefix('barang')->name('items.')->group(function () {

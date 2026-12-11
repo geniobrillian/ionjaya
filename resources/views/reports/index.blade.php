@@ -22,6 +22,10 @@
             </a>
         </div>
 
+        <a href="{{ route('reports.archive') }}"
+            class="w-full sm:w-auto px-5 py-2 bg-white hover:bg-gray-100 text-gray-700 text-xs font-bold rounded-md shadow-sm border border-gray-300 transition-colors flex items-center justify-center">
+            Arsip Bulanan
+        </a>
         <button type="button" onclick="window.print()"
             class="w-full sm:w-auto px-5 py-2 bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold rounded-md shadow-sm transition-colors flex items-center justify-center space-x-1">
             <span>Cetak Laporan</span>

@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Item;
+use App\Models\MonthlyReport;
 use App\Models\Transaction;
+use App\Services\MonthlyReportService;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -68,5 +71,43 @@ class ReportController extends Controller
             'totalPenjualan',
             'totalPembelian'
         ));
+    }
+
+    /**
+     * Halaman arsip laporan bulanan (Fase 2): daftar arsip transaksi per bulan.
+     */
+    public function archive(): View
+    {
+        $archives = MonthlyReport::where('report_type', 'transaksi')
+            ->orderBy('period', 'desc')
+            ->get();
+
+        return view('reports.archive', compact('archives'));
+    }
+
+    /**
+     * Generate manual arsip laporan transaksi untuk satu bulan (dari tombol di halaman arsip).
+     */
+    public function generate(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'period' => ['required', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
+        ]);
+
+        $report = app(MonthlyReportService::class)->generate($request->input('period'));
+
+        return redirect()
+            ->route('reports.archive')
+            ->with('success', 'Arsip laporan transaksi ' . MonthlyReportService::periodLabel($report->period) . ' berhasil dibuat (' . $report->total_transactions . ' transaksi).');
+    }
+
+    /**
+     * Menampilkan satu arsip laporan bulanan (dari snapshot, bukan data live).
+     */
+    public function show(MonthlyReport $monthlyReport): View
+    {
+        abort_if($monthlyReport->report_type !== 'transaksi', 404);
+
+        return view('reports.archive-show', ['report' => $monthlyReport]);
     }
 }
