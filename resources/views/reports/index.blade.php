@@ -31,9 +31,18 @@
     <!-- Filter Khusus untuk Laporan Transaksi (no-print) -->
     @if ($reportType === 'transaksi')
         <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-4 sm:p-5 no-print">
-            <form action="{{ route('reports.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+            <form action="{{ route('reports.index') }}" method="GET">
                 <input type="hidden" name="type" value="transaksi">
 
+                <!-- Pintasan pilih bulan: isi tanggal awal & akhir otomatis -->
+                <div class="mb-4 flex flex-wrap items-center gap-3">
+                    <label for="month_picker" class="text-xs font-semibold text-gray-700">Pilih Bulan</label>
+                    <input type="month" id="month_picker"
+                        class="rounded-md border border-gray-300 px-3 py-1.5 text-xs text-gray-900 focus:border-blue-500 focus:outline-none">
+                    <span class="text-[11px] text-gray-500">Pilih bulan untuk mengisi tanggal awal dan akhir otomatis.</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
                 <div class="sm:col-span-1 lg:col-span-3">
                     <label for="start_date" class="block text-xs font-semibold text-gray-700 mb-1">Dari Tanggal</label>
                     <input type="date" name="start_date" id="start_date" value="{{ $startDateStr }}" required
@@ -62,6 +71,7 @@
                         Terapkan Filter
                     </button>
                 </div>
+                </div>
             </form>
         </div>
     @endif
@@ -70,6 +80,7 @@
     <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-4 sm:p-8 print:p-0 print:border-none print:shadow-none">
         <!-- Kop Surat Laporan (khusus cetak / tampilan formal) -->
         <div class="text-center pb-6 mb-6 border-b-2 border-gray-900">
+            <img src="{{ asset('images/logo-ion-jaya-motor.png') }}" alt="Logo UD Ion Jaya Motor" class="mx-auto h-16 w-auto mb-2">
             <h1 class="text-xl font-bold uppercase tracking-wider text-gray-900">UD ION JAYA MOTOR</h1>
             <p class="text-xs text-gray-600 mt-1">
                 Toko Suku Cadang & Perlengkapan Sepeda Motor &bull; Jombang, Jawa Timur
@@ -311,4 +322,23 @@
         }
     }
 </style>
+<script>
+    // Pintasan pilih bulan: isi tanggal awal (tgl 1) & akhir (tgl terakhir bulan) otomatis.
+    (function () {
+        var picker = document.getElementById('month_picker');
+        var startInput = document.getElementById('start_date');
+        var endInput = document.getElementById('end_date');
+        if (!picker || !startInput || !endInput) return;
+        picker.addEventListener('change', function () {
+            if (!picker.value) return;
+            var parts = picker.value.split('-');
+            var y = parseInt(parts[0], 10);
+            var m = parseInt(parts[1], 10);
+            var mm = String(m).padStart(2, '0');
+            var lastDay = new Date(y, m, 0).getDate();
+            startInput.value = y + '-' + mm + '-01';
+            endInput.value = y + '-' + mm + '-' + String(lastDay).padStart(2, '0');
+        });
+    })();
+</script>
 @endpush
