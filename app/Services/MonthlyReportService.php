@@ -152,10 +152,11 @@ class MonthlyReportService
     /**
      * Pengaman arsip snapshot (Stok & Persediaan). Snapshot adalah potret
      * kondisi saat ini, jadi hanya boleh dibuat untuk bulan berjalan.
-     * Satu-satunya pengecualian: scheduler tanggal 1 mengarsipkan bulan
-     * yang baru berakhir, saat kondisinya masih kondisi akhir bulan itu.
-     * Arsip bulan yang sudah lewat terkunci dan tidak bisa di-generate
-     * ulang, supaya isi yang diverifikasi QR tidak berubah belakangan
+     * Satu-satunya pengecualian: scheduler tepat tanggal 1 mengarsipkan
+     * bulan yang baru berakhir, saat kondisinya masih kondisi akhir
+     * bulan itu. Lewat dari tanggal 1, arsip snapshot bulan lalu tidak
+     * bisa dibuat atau di-generate ulang, termasuk lewat perintah
+     * manual, supaya isi yang diverifikasi QR tidak berubah belakangan
      * dan tidak ada arsip berlabel bulan lalu berisi kondisi hari ini.
      */
     private function assertSnapshotPeriod(string $period, bool $fromScheduler): void
@@ -168,8 +169,17 @@ class MonthlyReportService
             return;
         }
 
-        if ($fromScheduler && $period === self::previousMonth()) {
+        if ($fromScheduler && $period === self::previousMonth() && Carbon::now()->day === 1) {
             return;
+        }
+
+        if ($period === self::previousMonth()) {
+            throw new InvalidArgumentException(
+                'Arsip snapshot Stok/Persediaan bulan '
+                . self::periodLabel($period)
+                . ' hanya lahir tepat tanggal 1 lewat scheduler, saat kondisinya masih kondisi akhir bulan itu. '
+                . 'Sekarang sudah tanggal ' . Carbon::now()->day . ', jadi arsip bulan lalu terkunci dan tidak bisa dibuat belakangan.'
+            );
         }
 
         throw new InvalidArgumentException(

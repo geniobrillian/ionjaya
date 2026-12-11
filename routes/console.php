@@ -8,10 +8,11 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Auto-generate arsip laporan transaksi bulanan (revisi penguji Fase 4):
+// Auto-generate arsip laporan bulanan (revisi penguji):
 // tiap tanggal 1 pukul 00.05 WIB, sistem membuat arsip bulan sebelumnya
-// secara otomatis. Command-nya sendiri sudah ada sejak Fase 2; jadwal
-// ini hanya menentukan kapan command dijalankan.
+// untuk ketiga laporan sekaligus (Transaksi, Stok, Persediaan) secara
+// otomatis. Snapshot Stok dan Persediaan hanya lahir tepat tanggal 1,
+// saat kondisinya masih kondisi akhir bulan sebelumnya.
 //
 // Agar jadwal ini benar-benar terpicu, server harus menjalankan
 // `php artisan schedule:run` tiap menit. Di hosting cPanel itu diatur
