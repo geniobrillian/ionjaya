@@ -16,6 +16,10 @@
         </div>
     @endif
 
+    <div>
+        <a href="{{ route('reports.index', ['type' => 'transaksi']) }}" class="text-xs text-blue-600 hover:text-blue-800 font-semibold">&larr; Kembali ke Laporan</a>
+    </div>
+
     <!-- Arsip Laporan Transaksi -->
     <div class="bg-white rounded-lg border border-gray-200 shadow-sm p-4 sm:p-5">
         <h2 class="text-sm font-bold text-gray-900 mb-1">Arsip Laporan Transaksi</h2>
@@ -175,6 +179,5 @@
         </div>
     </div>
 
-    <a href="{{ route('reports.index', ['type' => 'transaksi']) }}" class="text-xs text-blue-600 hover:text-blue-800 font-semibold">&larr; Kembali ke Laporan</a>
 </div>
 @endsection
