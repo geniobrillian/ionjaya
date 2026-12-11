@@ -253,20 +253,39 @@
                             </tr>
                         @endforelse
                     </tbody>
-                    <tfoot class="bg-gray-100 font-bold border-t-2 border-gray-400 text-gray-900 print:hidden">
+                    <tfoot class="bg-gray-100 font-bold border-t-2 border-gray-400 text-gray-900">
                         @if ($transactionType === 'all')
-                            <tr>
+                            <tr class="print:hidden">
                                 <td colspan="6" class="py-3 px-4 text-right uppercase border-r border-gray-300">Total Penjualan:</td>
                                 <td class="py-3 px-3 text-right font-mono text-sm">Rp {{ number_format($totalPenjualan, 0, ',', '.') }}</td>
                             </tr>
-                            <tr>
+                            <tr class="print:hidden">
                                 <td colspan="6" class="py-3 px-4 text-right uppercase border-r border-gray-300">Total Pembelian:</td>
                                 <td class="py-3 px-3 text-right font-mono text-sm">Rp {{ number_format($totalPembelian, 0, ',', '.') }}</td>
                             </tr>
                         @else
-                            <tr>
+                            <tr class="print:hidden">
                                 <td colspan="6" class="py-3 px-4 text-right uppercase border-r border-gray-300">Total Keseluruhan Nilai Transaksi:</td>
                                 <td class="py-3 px-3 text-right font-mono text-sm">Rp {{ number_format($totalAmount, 0, ',', '.') }}</td>
+                            </tr>
+                        @endif
+                        {{-- Footer QR berulang di tiap halaman cetak (laporan
+                             bulanan resmi). Memakai tfoot supaya Chrome
+                             memesan ruangnya saat memecah tabel, jadi tidak
+                             ada baris yang tertutup di pergantian halaman. --}}
+                        @if ($monthlyArchive)
+                            <tr class="qr-foot-row">
+                                <td colspan="7" class="py-2 px-3 border-t border-gray-300 bg-white">
+                                    <div class="qr-foot-inner">
+                                        @if (class_exists(\SimpleSoftwareIO\QrCode\Facades\QrCode::class))
+                                            {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(48)->generate(route('reports.verify', $monthlyArchive->verification_code)) !!}
+                                        @endif
+                                        <div>
+                                            <span class="block">Laporan Bulanan {{ \App\Services\MonthlyReportService::periodLabel($monthlyArchive->period) }} &mdash; UD Ion Jaya Motor</span>
+                                            <span class="block">Kode verifikasi: {{ $monthlyArchive->verification_code }}</span>
+                                        </div>
+                                    </div>
+                                </td>
                             </tr>
                         @endif
                     </tfoot>
@@ -359,33 +378,32 @@
             </div>
         @endif
     </div>
-
-    {{-- Footer cetak: QR kecil di tiap halaman (hanya laporan bulanan resmi). --}}
-    @if ($monthlyArchive)
-        <div class="print-footer">
-            <div class="print-footer-qr">
-                @if (class_exists(\SimpleSoftwareIO\QrCode\Facades\QrCode::class))
-                    {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(48)->generate(route('reports.verify', $monthlyArchive->verification_code)) !!}
-                @endif
-            </div>
-            <div class="print-footer-text">
-                <span>Laporan Bulanan {{ \App\Services\MonthlyReportService::periodLabel($monthlyArchive->period) }} &mdash; UD Ion Jaya Motor</span>
-                <span>Kode verifikasi: {{ $monthlyArchive->verification_code }}</span>
-            </div>
-        </div>
-    @endif
 </div>
 @endsection
 
 @push('scripts')
 <style>
-    .print-footer {
+    .qr-foot-row {
         display: none;
+    }
+    .qr-foot-inner {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 10px;
+        color: #6b7280;
+        font-weight: normal;
+    }
+    .qr-foot-inner svg {
+        width: 48px;
+        height: 48px;
+        display: block;
+        flex-shrink: 0;
     }
     @media print {
         @if ($monthlyArchive)
         @page {
-            margin: 12mm 10mm 22mm 10mm;
+            margin: 12mm 10mm;
         }
         @endif
         aside, header, footer, .no-print {
@@ -399,32 +417,11 @@
             padding: 0 !important;
             margin: 0 !important;
         }
-        @if ($monthlyArchive)
-        /* Footer berulang di tiap halaman cetak (Chrome/Edge). */
-        .print-footer {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            padding: 6px 10px;
-            border-top: 1px solid #d1d5db;
-            background: #ffffff;
-            font-size: 10px;
-            color: #6b7280;
+        /* Baris footer QR di tfoot: diulang Chrome di tiap halaman
+           cetak dan ruangnya dipesan saat memecah tabel. */
+        .qr-foot-row {
+            display: table-row;
         }
-        .print-footer-qr svg {
-            width: 48px;
-            height: 48px;
-            display: block;
-        }
-        .print-footer-text {
-            display: flex;
-            flex-direction: column;
-        }
-        @endif
     }
 </style>
 <script>

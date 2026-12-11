@@ -95,6 +95,25 @@
                         </tr>
                     @endforelse
                 </tbody>
+                {{-- Footer QR berulang di tiap halaman cetak. Memakai tfoot
+                     (bukan position:fixed) supaya Chrome memesan ruangnya
+                     saat memecah tabel, jadi tidak ada baris transaksi
+                     yang tertutup footer di pergantian halaman. --}}
+                <tfoot class="qr-tfoot">
+                    <tr>
+                        <td colspan="7" class="py-2 px-3 border-t border-gray-300">
+                            <div class="qr-foot-inner">
+                                @if (class_exists(\SimpleSoftwareIO\QrCode\Facades\QrCode::class))
+                                    {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(48)->generate(route('reports.verify', $report->verification_code)) !!}
+                                @endif
+                                <div>
+                                    <span class="block">Laporan Bulanan {{ \App\Services\MonthlyReportService::periodLabel($report->period) }} &mdash; UD Ion Jaya Motor</span>
+                                    <span class="block">Kode verifikasi: {{ $report->verification_code }}</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </tfoot>
             </table>
         </div>
 
@@ -128,30 +147,31 @@
             <p class="text-[11px] text-gray-500 font-mono">{{ $report->verification_code }}</p>
         </div>
     </div>
-
-    <!-- Footer cetak: QR kecil di tiap halaman (hanya tampil saat print) -->
-    <div class="print-footer">
-        <div class="print-footer-qr">
-            @if (class_exists(\SimpleSoftwareIO\QrCode\Facades\QrCode::class))
-                {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(48)->generate(route('reports.verify', $report->verification_code)) !!}
-            @endif
-        </div>
-        <div class="print-footer-text">
-            <span>Laporan Bulanan {{ \App\Services\MonthlyReportService::periodLabel($report->period) }} &mdash; UD Ion Jaya Motor</span>
-            <span>Kode verifikasi: {{ $report->verification_code }}</span>
-        </div>
-    </div>
 </div>
 @endsection
 
 @push('scripts')
 <style>
-    .print-footer {
+    .qr-tfoot {
         display: none;
+    }
+    .qr-foot-inner {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 10px;
+        color: #6b7280;
+        font-weight: normal;
+    }
+    .qr-foot-inner svg {
+        width: 48px;
+        height: 48px;
+        display: block;
+        flex-shrink: 0;
     }
     @media print {
         @page {
-            margin: 12mm 10mm 22mm 10mm;
+            margin: 12mm 10mm;
         }
         aside, header, footer, .no-print {
             display: none !important;
@@ -164,29 +184,10 @@
             padding: 0 !important;
             margin: 0 !important;
         }
-        /* Footer berulang di tiap halaman cetak (Chrome/Edge). */
-        .print-footer {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            padding: 6px 10px;
-            border-top: 1px solid #d1d5db;
-            background: #ffffff;
-            font-size: 10px;
-            color: #6b7280;
-        }
-        .print-footer-qr svg {
-            width: 48px;
-            height: 48px;
-            display: block;
-        }
-        .print-footer-text {
-            display: flex;
-            flex-direction: column;
+        /* tfoot diulang Chrome di tiap halaman cetak dan ruangnya
+           dipesan saat memecah tabel, jadi baris tidak tertutup. */
+        .qr-tfoot {
+            display: table-footer-group;
         }
     }
 </style>
