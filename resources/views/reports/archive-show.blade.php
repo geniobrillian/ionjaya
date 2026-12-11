@@ -32,6 +32,38 @@
             </div>
         </div>
 
+        <!-- Ringkasan Laporan Bulanan (halaman pertama) -->
+        <div class="mb-6 border border-gray-300 rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-6">
+            <div class="flex-1 w-full">
+                <h3 class="text-sm font-extrabold uppercase tracking-wide text-gray-900 mb-3">Ringkasan Laporan Bulanan</h3>
+                <table class="w-full text-sm text-left">
+                    <tr>
+                        <td class="py-1 text-gray-500 w-40">Periode</td>
+                        <td class="py-1 font-bold text-gray-900">{{ \App\Services\MonthlyReportService::periodLabel($report->period) }}</td>
+                    </tr>
+                    <tr>
+                        <td class="py-1 text-gray-500">Jumlah Transaksi</td>
+                        <td class="py-1 font-bold text-gray-900">{{ $report->total_transactions }} transaksi</td>
+                    </tr>
+                    <tr>
+                        <td class="py-1 text-gray-500">Total Penjualan</td>
+                        <td class="py-1 font-bold text-gray-900">Rp {{ number_format($report->total_penjualan, 0, ',', '.') }}</td>
+                    </tr>
+                    <tr>
+                        <td class="py-1 text-gray-500">Total Pembelian</td>
+                        <td class="py-1 font-bold text-gray-900">Rp {{ number_format($report->total_pembelian, 0, ',', '.') }}</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="text-center shrink-0">
+                @if (class_exists(\SimpleSoftwareIO\QrCode\Facades\QrCode::class))
+                    {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(140)->generate(route('reports.verify', $report->verification_code)) !!}
+                @endif
+                <p class="text-[11px] text-gray-500 mt-2">Pindai kode QR untuk verifikasi keaslian laporan ini.</p>
+                <p class="text-[11px] text-gray-500 font-mono">{{ $report->verification_code }}</p>
+            </div>
+        </div>
+
         <!-- Tabel transaksi dari snapshot arsip -->
         <div class="overflow-x-auto">
             <table class="w-full text-xs text-left text-gray-700 border border-gray-300">
@@ -106,12 +138,31 @@
             <p class="text-[11px] text-gray-500 font-mono">{{ $report->verification_code }}</p>
         </div>
     </div>
+
+    <!-- Footer cetak: QR kecil di tiap halaman (hanya tampil saat print) -->
+    <div class="print-footer">
+        <div class="print-footer-qr">
+            @if (class_exists(\SimpleSoftwareIO\QrCode\Facades\QrCode::class))
+                {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(48)->generate(route('reports.verify', $report->verification_code)) !!}
+            @endif
+        </div>
+        <div class="print-footer-text">
+            <span>Laporan Bulanan {{ \App\Services\MonthlyReportService::periodLabel($report->period) }} &mdash; UD Ion Jaya Motor</span>
+            <span>Kode verifikasi: {{ $report->verification_code }}</span>
+        </div>
+    </div>
 </div>
 @endsection
 
 @push('scripts')
 <style>
+    .print-footer {
+        display: none;
+    }
     @media print {
+        @page {
+            margin: 12mm 10mm 22mm 10mm;
+        }
         aside, header, footer, .no-print {
             display: none !important;
         }
@@ -122,6 +173,30 @@
         main {
             padding: 0 !important;
             margin: 0 !important;
+        }
+        /* Footer berulang di tiap halaman cetak (Chrome/Edge). */
+        .print-footer {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 6px 10px;
+            border-top: 1px solid #d1d5db;
+            background: #ffffff;
+            font-size: 10px;
+            color: #6b7280;
+        }
+        .print-footer-qr svg {
+            width: 48px;
+            height: 48px;
+            display: block;
+        }
+        .print-footer-text {
+            display: flex;
+            flex-direction: column;
         }
     }
 </style>
