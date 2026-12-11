@@ -172,13 +172,13 @@
                                 <td class="py-2 px-3 font-medium border-r border-gray-300">{{ $item->item_name }}</td>
                                 <td class="py-2 px-3 text-center font-bold border-r border-gray-300">
                                     @if ($item->fsn_category === 'F')
-                                        Cepat
+                                        <span class="text-green-700">Cepat</span>
                                     @elseif ($item->fsn_category === 'S')
-                                        Lambat
+                                        <span class="text-yellow-700">Lambat</span>
                                     @elseif ($item->fsn_category === 'N')
-                                        Tidak Bergerak
+                                        <span class="text-gray-600">Jarang/Tidak Bergerak</span>
                                     @else
-                                        Belum Dianalisis
+                                        <span class="text-gray-400">Belum Dianalisis</span>
                                     @endif
                                 </td>
                                 <td class="py-2 px-3 text-right font-mono border-r border-gray-300">Rp {{ number_format($item->purchase_price, 0, ',', '.') }}</td>
