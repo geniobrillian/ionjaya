@@ -9,6 +9,7 @@ use App\Services\MonthlyReportService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ReportController extends Controller
@@ -108,6 +109,24 @@ class ReportController extends Controller
     {
         abort_if($monthlyReport->report_type !== 'transaksi', 404);
 
+        // Arsip lama (dibuat sebelum Fase 3) belum punya kode verifikasi:
+        // buatkan satu kali di sini supaya QR-nya bisa tampil.
+        if (empty($monthlyReport->verification_code)) {
+            $monthlyReport->verification_code = Str::random(32);
+            $monthlyReport->save();
+        }
+
         return view('reports.archive-show', ['report' => $monthlyReport]);
+    }
+
+    /**
+     * Halaman verifikasi keaslian laporan (Fase 3, publik tanpa login).
+     * Dibuka dengan memindai QR di bawah laporan bulanan arsip.
+     */
+    public function verify(string $code): View
+    {
+        $report = MonthlyReport::where('verification_code', $code)->firstOrFail();
+
+        return view('reports.verify', ['report' => $report]);
     }
 }

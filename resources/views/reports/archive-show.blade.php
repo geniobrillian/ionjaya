@@ -91,6 +91,20 @@
                 <p class="font-bold underline">{{ Auth::user()->name }}</p>
             </div>
         </div>
+
+        <!-- Tanda Tangan Digital (QR) - hanya laporan bulanan arsip -->
+        <div class="mt-10 flex flex-col items-center text-center">
+            <p class="text-xs font-bold text-gray-900 uppercase tracking-wide">Tanda Tangan Digital</p>
+            @if (class_exists(\SimpleSoftwareIO\QrCode\Facades\QrCode::class))
+                <div class="mt-3">
+                    {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(120)->generate(route('reports.verify', $report->verification_code)) !!}
+                </div>
+            @else
+                <p class="text-[11px] text-red-600 mt-3">Paket QR belum terpasang. Jalankan: composer require jamalofski/simple-qrcode</p>
+            @endif
+            <p class="text-[11px] text-gray-500 mt-2">Pindai kode QR untuk verifikasi keaslian laporan ini.</p>
+            <p class="text-[11px] text-gray-500 font-mono">{{ $report->verification_code }}</p>
+        </div>
     </div>
 </div>
 @endsection

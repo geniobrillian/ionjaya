@@ -3,6 +3,9 @@
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Route;
 
+// Rute Publik Verifikasi Laporan (tanpa login, dibuka lewat pindai QR)
+Route::get('/verifikasi-laporan/{code}', [\App\Http\Controllers\ReportController::class, 'verify'])->name('reports.verify');
+
 // Rute Publik (Tamu)
 Route::middleware('guest')->group(function () {
     Route::get('/', function () {
