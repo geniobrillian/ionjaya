@@ -62,6 +62,32 @@ class ReportController extends Controller
                 ->get();
         }
 
+        // Laporan bulanan resmi (QR ttd digital): periode harus sebulan
+        // penuh (tgl 1 s/d tgl terakhir bulan yang sama) dan jenis =
+        // semua. QR hanya muncul bila arsip bulan tersebut sudah
+        // digenerate, memakai kode verifikasi arsip yang sama supaya
+        // cetakan dari halaman ini dan dari arsip terverifikasi ke
+        // catatan yang sama. Periode bebas tidak membawa QR.
+        $monthlyArchive = null;
+        if ($reportType === 'transaksi' && $transactionType === 'all') {
+            $start = Carbon::parse($startDateStr);
+            $end = Carbon::parse($endDateStr);
+            $isFullMonth = $start->day === 1
+                && $start->year === $end->year
+                && $start->month === $end->month
+                && $end->day === $end->daysInMonth;
+            if ($isFullMonth) {
+                $monthlyArchive = MonthlyReport::where('report_type', 'transaksi')
+                    ->where('period', $start->format('Y-m'))
+                    ->first();
+                // Arsip lama (sebelum Fase 3) belum punya kode verifikasi.
+                if ($monthlyArchive && empty($monthlyArchive->verification_code)) {
+                    $monthlyArchive->verification_code = Str::random(32);
+                    $monthlyArchive->save();
+                }
+            }
+        }
+
         return view('reports.index', compact(
             'reportType',
             'reportData',
@@ -70,7 +96,8 @@ class ReportController extends Controller
             'transactionType',
             'totalAmount',
             'totalPenjualan',
-            'totalPembelian'
+            'totalPembelian',
+            'monthlyArchive'
         ));
     }
 
