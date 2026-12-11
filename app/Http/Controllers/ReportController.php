@@ -102,31 +102,65 @@ class ReportController extends Controller
     }
 
     /**
-     * Halaman arsip laporan bulanan (Fase 2): daftar arsip transaksi per bulan.
+     * Halaman arsip laporan bulanan: daftar arsip per bulan untuk
+     * ketiga jenis laporan (Transaksi, Stok, Persediaan).
      */
     public function archive(): View
     {
-        $archives = MonthlyReport::where('report_type', 'transaksi')
-            ->orderBy('period', 'desc')
-            ->get();
+        $archivesByType = [];
+        foreach (['transaksi', 'stok', 'persediaan'] as $type) {
+            $archivesByType[$type] = MonthlyReport::where('report_type', $type)
+                ->orderBy('period', 'desc')
+                ->get();
+        }
 
-        return view('reports.archive', compact('archives'));
+        $currentMonthLabel = MonthlyReportService::periodLabel(MonthlyReportService::currentMonth());
+
+        return view('reports.archive', compact('archivesByType', 'currentMonthLabel'));
     }
 
     /**
-     * Generate manual arsip laporan transaksi untuk satu bulan (dari tombol di halaman arsip).
+     * Generate manual arsip laporan bulanan (dari tombol di halaman arsip).
+     * Transaksi boleh memilih bulan karena isinya riwayat. Stok dan
+     * Persediaan adalah snapshot kondisi saat ini, jadi periodenya
+     * dipaksa bulan berjalan di server dan tidak menerima pilihan
+     * bulan dari form (pengaman arsip snapshot).
      */
     public function generate(Request $request): RedirectResponse
     {
         $request->validate([
-            'period' => ['required', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
+            'report_type' => ['nullable', 'in:transaksi,stok,persediaan'],
+            'period' => ['nullable', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
         ]);
 
-        $report = app(MonthlyReportService::class)->generate($request->input('period'));
+        $type = $request->input('report_type', 'transaksi');
+        $service = app(MonthlyReportService::class);
+
+        try {
+            if ($type === 'stok') {
+                $report = $service->generateStok(MonthlyReportService::currentMonth());
+                $detail = ($report->data['summary']['total_items'] ?? 0) . ' jenis barang';
+            } elseif ($type === 'persediaan') {
+                $report = $service->generatePersediaan(MonthlyReportService::currentMonth());
+                $detail = ($report->data['summary']['total_items'] ?? 0) . ' jenis barang';
+            } else {
+                $request->validate([
+                    'period' => ['required', 'regex:/^\d{4}-(0[1-9]|1[0-2])$/'],
+                ]);
+                $report = $service->generate($request->input('period'));
+                $detail = $report->total_transactions . ' transaksi';
+            }
+        } catch (\InvalidArgumentException $e) {
+            return redirect()
+                ->route('reports.archive')
+                ->with('error', $e->getMessage());
+        }
 
         return redirect()
             ->route('reports.archive')
-            ->with('success', 'Arsip laporan transaksi ' . MonthlyReportService::periodLabel($report->period) . ' berhasil dibuat (' . $report->total_transactions . ' transaksi).');
+            ->with('success', 'Arsip ' . MonthlyReportService::reportTypeLabel($type) . ' '
+                . MonthlyReportService::periodLabel($report->period)
+                . ' berhasil dibuat (' . $detail . ').');
     }
 
     /**
@@ -134,7 +168,6 @@ class ReportController extends Controller
      */
     public function show(MonthlyReport $monthlyReport): View
     {
-        abort_if($monthlyReport->report_type !== 'transaksi', 404);
 
         // Arsip lama (dibuat sebelum Fase 3) belum punya kode verifikasi:
         // buatkan satu kali di sini supaya QR-nya bisa tampil.

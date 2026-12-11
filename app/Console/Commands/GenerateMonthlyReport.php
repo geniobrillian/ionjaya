@@ -64,14 +64,14 @@ class GenerateMonthlyReport extends Command
             . ' | Nilai stok: Rp ' . number_format($stokSummary['total_value'] ?? 0, 0, ',', '.')
             . ' | Habis: ' . ($stokSummary['habis'] ?? 0)
             . ' | Menipis: ' . ($stokSummary['menipis'] ?? 0));
-        $this->line('Verifikasi: ' . route('reports.verify', $stok->verification_code));
+        $this->line('Kode verifikasi: ' . $stok->verification_code . ' | Halaman verifikasi: /verifikasi-laporan/' . $stok->verification_code);
 
         $this->info('Arsip snapshot Persediaan ' . $period . ' (' . $label . ') berhasil dibuat.');
         $this->line('Fast: ' . ($persediaanSummary['fast'] ?? 0)
             . ' | Slow: ' . ($persediaanSummary['slow'] ?? 0)
             . ' | Non: ' . ($persediaanSummary['non'] ?? 0)
             . ' | Belum dianalisis: ' . ($persediaanSummary['belum'] ?? 0));
-        $this->line('Verifikasi: ' . route('reports.verify', $persediaan->verification_code));
+        $this->line('Kode verifikasi: ' . $persediaan->verification_code . ' | Halaman verifikasi: /verifikasi-laporan/' . $persediaan->verification_code);
 
         return self::SUCCESS;
     }

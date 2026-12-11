@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Arsip Laporan Transaksi')
-@section('page_title', 'Arsip Laporan Transaksi')
+@section('title', 'Arsip ' . \App\Services\MonthlyReportService::reportTypeLabel($report->report_type))
+@section('page_title', 'Arsip ' . \App\Services\MonthlyReportService::reportTypeLabel($report->report_type))
 
 @section('content')
 <div class="space-y-6">
@@ -23,7 +23,7 @@
             </p>
             <div class="mt-4 pt-2 border-t border-gray-300 inline-block px-8">
                 <h2 class="text-sm font-extrabold uppercase tracking-wide text-gray-900">
-                    LAPORAN RIWAYAT TRANSAKSI PENJUALAN &amp; PEMBELIAN
+                    {{ strtoupper(\App\Services\MonthlyReportService::reportTypeLabel($report->report_type)) }}
                 </h2>
                 <p class="text-[11px] text-gray-500 mt-0.5">
                     Periode: {{ \App\Services\MonthlyReportService::periodLabel($report->period) }}
@@ -41,18 +41,56 @@
                         <td class="py-1 text-gray-500 w-40">Periode</td>
                         <td class="py-1 font-bold text-gray-900">{{ \App\Services\MonthlyReportService::periodLabel($report->period) }}</td>
                     </tr>
-                    <tr>
-                        <td class="py-1 text-gray-500">Jumlah Transaksi</td>
-                        <td class="py-1 font-bold text-gray-900">{{ $report->total_transactions }} transaksi</td>
-                    </tr>
-                    <tr>
-                        <td class="py-1 text-gray-500">Total Penjualan</td>
-                        <td class="py-1 font-bold text-gray-900">Rp {{ number_format($report->total_penjualan, 0, ',', '.') }}</td>
-                    </tr>
-                    <tr>
-                        <td class="py-1 text-gray-500">Total Pembelian</td>
-                        <td class="py-1 font-bold text-gray-900">Rp {{ number_format($report->total_pembelian, 0, ',', '.') }}</td>
-                    </tr>
+                    @if ($report->report_type === 'stok')
+                        @php $summary = $report->data['summary'] ?? []; @endphp
+                        <tr>
+                            <td class="py-1 text-gray-500">Jumlah Jenis Barang</td>
+                            <td class="py-1 font-bold text-gray-900">{{ $summary['total_items'] ?? 0 }} jenis</td>
+                        </tr>
+                        <tr>
+                            <td class="py-1 text-gray-500">Total Unit Stok</td>
+                            <td class="py-1 font-bold text-gray-900">{{ number_format($summary['total_units'] ?? 0, 0, ',', '.') }} unit</td>
+                        </tr>
+                        <tr>
+                            <td class="py-1 text-gray-500">Total Nilai Stok</td>
+                            <td class="py-1 font-bold text-gray-900">Rp {{ number_format($summary['total_value'] ?? 0, 0, ',', '.') }}</td>
+                        </tr>
+                        <tr>
+                            <td class="py-1 text-gray-500">Barang Habis / Menipis</td>
+                            <td class="py-1 font-bold text-gray-900">{{ $summary['habis'] ?? 0 }} / {{ $summary['menipis'] ?? 0 }} jenis</td>
+                        </tr>
+                    @elseif ($report->report_type === 'persediaan')
+                        @php $summary = $report->data['summary'] ?? []; @endphp
+                        <tr>
+                            <td class="py-1 text-gray-500">Jumlah Jenis Barang</td>
+                            <td class="py-1 font-bold text-gray-900">{{ $summary['total_items'] ?? 0 }} jenis</td>
+                        </tr>
+                        <tr>
+                            <td class="py-1 text-gray-500">Cepat (Fast Moving)</td>
+                            <td class="py-1 font-bold text-gray-900">{{ $summary['fast'] ?? 0 }} jenis</td>
+                        </tr>
+                        <tr>
+                            <td class="py-1 text-gray-500">Lambat (Slow Moving)</td>
+                            <td class="py-1 font-bold text-gray-900">{{ $summary['slow'] ?? 0 }} jenis</td>
+                        </tr>
+                        <tr>
+                            <td class="py-1 text-gray-500">Tidak Bergerak (Non Moving)</td>
+                            <td class="py-1 font-bold text-gray-900">{{ $summary['non'] ?? 0 }} jenis</td>
+                        </tr>
+                    @else
+                        <tr>
+                            <td class="py-1 text-gray-500">Jumlah Transaksi</td>
+                            <td class="py-1 font-bold text-gray-900">{{ $report->total_transactions }} transaksi</td>
+                        </tr>
+                        <tr>
+                            <td class="py-1 text-gray-500">Total Penjualan</td>
+                            <td class="py-1 font-bold text-gray-900">Rp {{ number_format($report->total_penjualan, 0, ',', '.') }}</td>
+                        </tr>
+                        <tr>
+                            <td class="py-1 text-gray-500">Total Pembelian</td>
+                            <td class="py-1 font-bold text-gray-900">Rp {{ number_format($report->total_pembelian, 0, ',', '.') }}</td>
+                        </tr>
+                    @endif
                 </table>
             </div>
             <div class="text-center shrink-0">
@@ -64,6 +102,154 @@
             </div>
         </div>
 
+        @if ($report->report_type === 'stok')
+        <!-- Tabel stok dari snapshot arsip -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left text-gray-700 border border-gray-300">
+                <thead class="bg-gray-100 text-gray-700 uppercase font-bold border-b border-gray-300">
+                    <tr>
+                        <th class="py-2.5 px-3 w-10 text-center border-r border-gray-300">No</th>
+                        <th class="py-2.5 px-3 w-24 border-r border-gray-300">Kode</th>
+                        <th class="py-2.5 px-3 border-r border-gray-300">Nama Barang</th>
+                        <th class="py-2.5 px-3 w-28 text-center border-r border-gray-300">Kategori</th>
+                        <th class="py-2.5 px-3 text-right w-28 border-r border-gray-300">Harga Beli</th>
+                        <th class="py-2.5 px-3 text-right w-28 border-r border-gray-300">Harga Jual</th>
+                        <th class="py-2.5 px-3 text-center w-20 border-r border-gray-300">Stok</th>
+                        <th class="py-2.5 px-3 text-center w-24 border-r border-gray-300">Batas Pesan</th>
+                        <th class="py-2.5 px-3 text-center w-24">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-300">
+                    @forelse ($report->data['rows'] ?? [] as $row)
+                        <tr class="hover:bg-gray-50">
+                            <td class="py-2 px-3 text-center border-r border-gray-300 font-mono">{{ $loop->iteration }}</td>
+                            <td class="py-2 px-3 font-mono font-semibold border-r border-gray-300">{{ $row['code'] }}</td>
+                            <td class="py-2 px-3 font-medium border-r border-gray-300">{{ $row['name'] }}</td>
+                            <td class="py-2 px-3 text-center font-bold border-r border-gray-300">
+                                @if ($row['category'] === 'F')
+                                    Cepat
+                                @elseif ($row['category'] === 'S')
+                                    Lambat
+                                @elseif ($row['category'] === 'N')
+                                    Tidak Bergerak
+                                @else
+                                    Belum Dianalisis
+                                @endif
+                            </td>
+                            <td class="py-2 px-3 text-right font-mono border-r border-gray-300">Rp {{ number_format($row['purchase_price'], 0, ',', '.') }}</td>
+                            <td class="py-2 px-3 text-right font-mono border-r border-gray-300">Rp {{ number_format($row['selling_price'], 0, ',', '.') }}</td>
+                            <td class="py-2 px-3 text-center font-bold border-r border-gray-300 {{ in_array($row['status'], ['habis', 'menipis'], true) ? 'text-red-600' : 'text-gray-900' }}">
+                                {{ $row['stock'] }}
+                            </td>
+                            <td class="py-2 px-3 text-center font-mono border-r border-gray-300">
+                                {{ $row['order_threshold'] > 0 ? $row['order_threshold'] : '-' }}
+                            </td>
+                            <td class="py-2 px-3 text-center font-bold">
+                                @if ($row['status'] === 'habis')
+                                    <span class="text-red-600">HABIS</span>
+                                @elseif ($row['status'] === 'menipis')
+                                    <span class="text-red-600">MENIPIS</span>
+                                @elseif ($row['status'] === 'belum')
+                                    <span class="text-gray-500">BELUM</span>
+                                @else
+                                    <span class="text-green-700">AMAN</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="9" class="py-6 text-center text-gray-400">Tidak ada data barang pada arsip ini.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+                <tfoot class="qr-tfoot">
+                    <tr>
+                        <td colspan="9" class="py-2 px-3 border-t border-gray-300">
+                            <div class="qr-foot-inner">
+                                @if (class_exists(\SimpleSoftwareIO\QrCode\Facades\QrCode::class))
+                                    {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(48)->generate(route('reports.verify', $report->verification_code)) !!}
+                                @endif
+                                <div>
+                                    <span class="block">Laporan Bulanan {{ \App\Services\MonthlyReportService::periodLabel($report->period) }} &mdash; UD Ion Jaya Motor</span>
+                                    <span class="block">Kode verifikasi: {{ $report->verification_code }}</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        @elseif ($report->report_type === 'persediaan')
+        <!-- Tabel persediaan dari snapshot arsip -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left text-gray-700 border border-gray-300">
+                <thead class="bg-gray-100 text-gray-700 uppercase font-bold border-b border-gray-300">
+                    <tr>
+                        <th class="py-2.5 px-3 w-10 text-center border-r border-gray-300">No</th>
+                        <th class="py-2.5 px-3 w-24 border-r border-gray-300">Kode</th>
+                        <th class="py-2.5 px-3 border-r border-gray-300">Nama Barang</th>
+                        <th class="py-2.5 px-3 w-28 text-center border-r border-gray-300">Pergerakan</th>
+                        <th class="py-2.5 px-3 text-center w-24 border-r border-gray-300">Lead Time</th>
+                        <th class="py-2.5 px-3 text-center w-28 border-r border-gray-300">Safety Stock</th>
+                        <th class="py-2.5 px-3 text-center w-28 border-r border-gray-300">Nilai ROP</th>
+                        <th class="py-2.5 px-3 text-center w-28">Batas Pesan</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-300">
+                    @forelse ($report->data['rows'] ?? [] as $row)
+                        <tr class="hover:bg-gray-50">
+                            <td class="py-2 px-3 text-center border-r border-gray-300 font-mono">{{ $loop->iteration }}</td>
+                            <td class="py-2 px-3 font-mono font-semibold border-r border-gray-300">{{ $row['code'] }}</td>
+                            <td class="py-2 px-3 font-medium border-r border-gray-300">
+                                {{ $row['name'] }}
+                                <span class="text-[10px] text-gray-400 block">{{ $row['supplier'] ?? '-' }}</span>
+                            </td>
+                            <td class="py-2 px-3 text-center font-bold border-r border-gray-300">
+                                @if ($row['category'] === 'F')
+                                    <span class="text-green-700">Cepat (Fast Moving)</span>
+                                @elseif ($row['category'] === 'S')
+                                    <span class="text-yellow-700">Lambat (Slow Moving)</span>
+                                @elseif ($row['category'] === 'N')
+                                    <span class="text-gray-600">Tidak Bergerak (Non Moving)</span>
+                                @else
+                                    <span class="text-gray-400">Belum Dianalisis</span>
+                                @endif
+                            </td>
+                            <td class="py-2 px-3 text-center font-mono border-r border-gray-300">{{ $row['lead_time'] }} hr</td>
+                            <td class="py-2 px-3 text-center font-mono border-r border-gray-300">
+                                {{ $row['safety_stock'] !== null ? $row['safety_stock'] : '-' }}
+                            </td>
+                            <td class="py-2 px-3 text-center font-mono font-bold text-blue-700 border-r border-gray-300">
+                                {{ $row['rop'] !== null ? $row['rop'] : '-' }}
+                            </td>
+                            <td class="py-2 px-3 text-center font-mono font-bold text-gray-900">
+                                {{ $row['order_threshold'] }}
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="8" class="py-6 text-center text-gray-400">Tidak ada data barang pada arsip ini.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+                <tfoot class="qr-tfoot">
+                    <tr>
+                        <td colspan="8" class="py-2 px-3 border-t border-gray-300">
+                            <div class="qr-foot-inner">
+                                @if (class_exists(\SimpleSoftwareIO\QrCode\Facades\QrCode::class))
+                                    {!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(48)->generate(route('reports.verify', $report->verification_code)) !!}
+                                @endif
+                                <div>
+                                    <span class="block">Laporan Bulanan {{ \App\Services\MonthlyReportService::periodLabel($report->period) }} &mdash; UD Ion Jaya Motor</span>
+                                    <span class="block">Kode verifikasi: {{ $report->verification_code }}</span>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        @else
         <!-- Tabel transaksi dari snapshot arsip -->
         <div class="overflow-x-auto">
             <table class="w-full text-xs text-left text-gray-700 border border-gray-300">
@@ -116,6 +302,7 @@
                 </tfoot>
             </table>
         </div>
+        @endif
 
         <!-- Tanda Tangan Laporan Saat Dicetak -->
         <div class="mt-12 hidden print:grid grid-cols-2 gap-8 text-center text-xs text-gray-800">
