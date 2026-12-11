@@ -27,24 +27,70 @@
         <table>
             <tr>
                 <td>Jenis Laporan</td>
-                <td>Laporan Riwayat Transaksi Penjualan &amp; Pembelian</td>
+                <td>{{ \App\Services\MonthlyReportService::reportTypeLabel($report->report_type) }}</td>
             </tr>
             <tr>
                 <td>Periode</td>
                 <td>{{ \App\Services\MonthlyReportService::periodLabel($report->period) }}</td>
             </tr>
-            <tr>
-                <td>Jumlah Transaksi</td>
-                <td>{{ $report->total_transactions }} transaksi</td>
-            </tr>
-            <tr>
-                <td>Total Penjualan</td>
-                <td>Rp {{ number_format($report->total_penjualan, 0, ',', '.') }}</td>
-            </tr>
-            <tr>
-                <td>Total Pembelian</td>
-                <td>Rp {{ number_format($report->total_pembelian, 0, ',', '.') }}</td>
-            </tr>
+            @if ($report->report_type === 'stok')
+                @php $summary = $report->data['summary'] ?? []; @endphp
+                <tr>
+                    <td>Jumlah Jenis Barang</td>
+                    <td>{{ $summary['total_items'] ?? 0 }} jenis</td>
+                </tr>
+                <tr>
+                    <td>Total Unit Stok</td>
+                    <td>{{ number_format($summary['total_units'] ?? 0, 0, ',', '.') }} unit</td>
+                </tr>
+                <tr>
+                    <td>Total Nilai Stok</td>
+                    <td>Rp {{ number_format($summary['total_value'] ?? 0, 0, ',', '.') }}</td>
+                </tr>
+                <tr>
+                    <td>Barang Habis</td>
+                    <td>{{ $summary['habis'] ?? 0 }} jenis</td>
+                </tr>
+                <tr>
+                    <td>Barang Menipis</td>
+                    <td>{{ $summary['menipis'] ?? 0 }} jenis</td>
+                </tr>
+            @elseif ($report->report_type === 'persediaan')
+                @php $summary = $report->data['summary'] ?? []; @endphp
+                <tr>
+                    <td>Jumlah Jenis Barang</td>
+                    <td>{{ $summary['total_items'] ?? 0 }} jenis</td>
+                </tr>
+                <tr>
+                    <td>Cepat (Fast Moving)</td>
+                    <td>{{ $summary['fast'] ?? 0 }} jenis</td>
+                </tr>
+                <tr>
+                    <td>Lambat (Slow Moving)</td>
+                    <td>{{ $summary['slow'] ?? 0 }} jenis</td>
+                </tr>
+                <tr>
+                    <td>Tidak Bergerak (Non Moving)</td>
+                    <td>{{ $summary['non'] ?? 0 }} jenis</td>
+                </tr>
+                <tr>
+                    <td>Belum Dianalisis</td>
+                    <td>{{ $summary['belum'] ?? 0 }} jenis</td>
+                </tr>
+            @else
+                <tr>
+                    <td>Jumlah Transaksi</td>
+                    <td>{{ $report->total_transactions }} transaksi</td>
+                </tr>
+                <tr>
+                    <td>Total Penjualan</td>
+                    <td>Rp {{ number_format($report->total_penjualan, 0, ',', '.') }}</td>
+                </tr>
+                <tr>
+                    <td>Total Pembelian</td>
+                    <td>Rp {{ number_format($report->total_pembelian, 0, ',', '.') }}</td>
+                </tr>
+            @endif
             <tr>
                 <td>Arsip Dibuat</td>
                 <td>{{ $report->updated_at->translatedFormat('d F Y, H:i') }} WIB</td>
