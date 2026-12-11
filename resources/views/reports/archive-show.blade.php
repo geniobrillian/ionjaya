@@ -48,10 +48,6 @@
                             <td class="py-1 font-bold text-gray-900">{{ $summary['total_items'] ?? 0 }} jenis</td>
                         </tr>
                         <tr>
-                            <td class="py-1 text-gray-500">Total Unit Stok</td>
-                            <td class="py-1 font-bold text-gray-900">{{ number_format($summary['total_units'] ?? 0, 0, ',', '.') }} unit</td>
-                        </tr>
-                        <tr>
                             <td class="py-1 text-gray-500">Total Nilai Stok</td>
                             <td class="py-1 font-bold text-gray-900">Rp {{ number_format($summary['total_value'] ?? 0, 0, ',', '.') }}</td>
                         </tr>

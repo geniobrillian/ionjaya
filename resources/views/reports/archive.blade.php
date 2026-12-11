@@ -94,7 +94,6 @@
                     <tr>
                         <th class="py-2.5 px-3">Bulan</th>
                         <th class="py-2.5 px-3 text-center">Jenis Barang</th>
-                        <th class="py-2.5 px-3 text-center">Total Unit</th>
                         <th class="py-2.5 px-3 text-right">Nilai Stok</th>
                         <th class="py-2.5 px-3 text-center">Habis</th>
                         <th class="py-2.5 px-3 text-center">Menipis</th>
@@ -108,7 +107,6 @@
                         <tr class="hover:bg-gray-50">
                             <td class="py-2 px-3 font-semibold">{{ \App\Services\MonthlyReportService::periodLabel($archive->period) }}</td>
                             <td class="py-2 px-3 text-center">{{ $summary['total_items'] ?? 0 }}</td>
-                            <td class="py-2 px-3 text-center">{{ number_format($summary['total_units'] ?? 0, 0, ',', '.') }}</td>
                             <td class="py-2 px-3 text-right font-mono">Rp {{ number_format($summary['total_value'] ?? 0, 0, ',', '.') }}</td>
                             <td class="py-2 px-3 text-center">{{ $summary['habis'] ?? 0 }}</td>
                             <td class="py-2 px-3 text-center">{{ $summary['menipis'] ?? 0 }}</td>
@@ -119,7 +117,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-6 text-center text-gray-400">Belum ada arsip stok. Arsip dimulai bulan ini, bulan sebelumnya tidak diarsipkan karena kondisinya tidak dapat direkonstruksi.</td>
+                            <td colspan="7" class="py-6 text-center text-gray-400">Belum ada arsip stok. Arsip dimulai bulan ini, bulan sebelumnya tidak diarsipkan karena kondisinya tidak dapat direkonstruksi.</td>
                         </tr>
                     @endforelse
                 </tbody>

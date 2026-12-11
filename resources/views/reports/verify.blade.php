@@ -40,10 +40,6 @@
                     <td>{{ $summary['total_items'] ?? 0 }} jenis</td>
                 </tr>
                 <tr>
-                    <td>Total Unit Stok</td>
-                    <td>{{ number_format($summary['total_units'] ?? 0, 0, ',', '.') }} unit</td>
-                </tr>
-                <tr>
                     <td>Total Nilai Stok</td>
                     <td>Rp {{ number_format($summary['total_value'] ?? 0, 0, ',', '.') }}</td>
                 </tr>

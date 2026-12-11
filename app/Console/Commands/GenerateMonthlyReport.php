@@ -105,7 +105,6 @@ class GenerateMonthlyReport extends Command
 
         if ($type === 'stok') {
             $this->line('Jenis barang: ' . ($summary['total_items'] ?? 0)
-                . ' | Total unit: ' . ($summary['total_units'] ?? 0)
                 . ' | Nilai stok: Rp ' . number_format($summary['total_value'] ?? 0, 0, ',', '.')
                 . ' | Habis: ' . ($summary['habis'] ?? 0)
                 . ' | Menipis: ' . ($summary['menipis'] ?? 0));
