@@ -9,6 +9,7 @@ use App\Services\MonthlyReportService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -183,9 +184,13 @@ class ReportController extends Controller
      * Halaman verifikasi keaslian laporan (Fase 3, publik tanpa login).
      * Dibuka dengan memindai QR di bawah laporan bulanan arsip.
      */
-    public function verify(string $code): View
+    public function verify(string $code): View|Response
     {
-        $report = MonthlyReport::where('verification_code', $code)->firstOrFail();
+        $report = MonthlyReport::where('verification_code', $code)->first();
+
+        if ($report === null) {
+            return response()->view('reports.verify-not-found', ['code' => $code], 404);
+        }
 
         return view('reports.verify', ['report' => $report]);
     }
