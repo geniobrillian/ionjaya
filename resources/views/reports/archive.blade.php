@@ -5,17 +5,6 @@
 
 @section('content')
 <div class="space-y-6">
-    @if (session('success'))
-        <div class="bg-green-50 border border-green-200 text-green-800 text-sm rounded-lg px-4 py-3">
-            {{ session('success') }}
-        </div>
-    @endif
-    @if (session('error'))
-        <div class="bg-red-50 border border-red-200 text-red-800 text-sm rounded-lg px-4 py-3">
-            {{ session('error') }}
-        </div>
-    @endif
-
     <div>
         <a href="{{ route('reports.index', ['type' => 'transaksi']) }}" class="text-xs text-blue-600 hover:text-blue-800 font-semibold">&larr; Kembali ke Laporan</a>
     </div>
