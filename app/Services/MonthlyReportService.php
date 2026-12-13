@@ -21,6 +21,21 @@ class MonthlyReportService
             throw new InvalidArgumentException('Periode harus format YYYY-MM, contoh: 2026-11.');
         }
 
+        // Bulan yang belum terjadi tidak boleh diarsipkan: hasilnya
+        // pasti arsip kosong ber-QR untuk bulan masa depan. Bulan
+        // berjalan dan bulan lampau tetap boleh, termasuk bulan
+        // lampau yang memang kosong transaksinya. Perbandingan
+        // string YYYY-MM aman karena urut leksikografis sama
+        // dengan urut kronologis.
+        if ($period > self::currentMonth()) {
+            throw new InvalidArgumentException(
+                'Arsip bulan ' . self::periodLabel($period)
+                . ' tidak dapat dibuat karena bulan tersebut belum terjadi. '
+                . 'Arsip transaksi hanya bisa dibuat untuk bulan berjalan ('
+                . self::periodLabel(self::currentMonth()) . ') atau bulan yang sudah lewat.'
+            );
+        }
+
         $start = Carbon::createFromFormat('Y-m', $period)->startOfMonth()->toDateString();
         $end = Carbon::createFromFormat('Y-m', $period)->endOfMonth()->toDateString();
 

@@ -31,7 +31,13 @@ class GenerateMonthlyReport extends Command
         // Transaksi adalah riwayat, jadi bulan yang sudah lewat boleh
         // diarsipkan kapan pun.
         if ($this->argument('period')) {
-            $this->generateTransaksi($service, $this->argument('period'));
+            try {
+                $this->generateTransaksi($service, $this->argument('period'));
+            } catch (InvalidArgumentException $e) {
+                $this->error($e->getMessage());
+
+                return self::FAILURE;
+            }
 
             return self::SUCCESS;
         }
